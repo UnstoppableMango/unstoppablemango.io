@@ -1,4 +1,4 @@
-PULUMI ?= pulumi
+NPM    ?= npm
 NIX    ?= nix
 
 check:
@@ -6,4 +6,4 @@ check:
 
 .PHONY: infra
 infra:
-	$(PULUMI) up --cwd infra
+	$(NPM) --prefix infra run deploy
