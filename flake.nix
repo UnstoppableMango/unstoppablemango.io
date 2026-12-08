@@ -25,31 +25,25 @@
         { pkgs, ... }:
         {
           devShells.default = pkgs.mkShellNoCC {
-            packages =
-              with pkgs;
-              [
-                azure-cli
-                concurrently
-                dotnetCorePackages.sdk_10_0
-                eslint
-                exiftool
-                fable # TODO: Not on darwin
-                fantomas
-                git
-                gnumake
-                imagemagick
-                mocha
-                nil
-                nodejs_22
-                pulumi
-                shellcheck
-                tailwindcss_4
-                typescript-go
-                webpack-cli
-              ]
-              ++ (with pkgs.pulumiPackages; [
-                pulumi-nodejs
-              ]);
+            packages = with pkgs; [
+              azure-cli
+              concurrently
+              dotnetCorePackages.sdk_10_0
+              eslint
+              exiftool
+              fable # TODO: Not on darwin
+              fantomas
+              git
+              gnumake
+              imagemagick
+              mocha
+              nil
+              nodejs_22
+              shellcheck
+              tailwindcss_4
+              typescript-go
+              webpack-cli
+            ];
           };
 
           treefmt = {

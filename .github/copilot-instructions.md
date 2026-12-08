@@ -2,7 +2,7 @@
 
 ## Repository overview
 
-Personal website (unstoppablemango.io). F# compiled to JavaScript via Fable, styled with Tailwind v4, deployed as a Cloudflare Worker. Infrastructure managed with Pulumi TypeScript.
+Personal website (unstoppablemango.io). F# compiled to JavaScript via Fable, styled with Tailwind v4, deployed as a Cloudflare Worker. Infrastructure managed with [SST](https://sst.dev).
 
 ## Tech stack
 
@@ -11,7 +11,7 @@ Personal website (unstoppablemango.io). F# compiled to JavaScript via Fable, sty
 - **Bundler:** webpack
 - **Styling:** Tailwind v4 utility classes
 - **Runtime:** Cloudflare Workers + Assets
-- **Infra:** Pulumi TypeScript (`infra/`)
+- **Infra:** SST v4 on the Cloudflare home (`infra/sst.config.ts`)
 - **Dev environment:** Nix flake (`flake.nix`) or plain Node + .NET
 
 ## Key commands
@@ -24,7 +24,7 @@ npm run build       # Production build (Fable → JS → webpack + tailwind mini
 npm run lint        # ESLint (ignores webpack.config.js, src/App/**, test/App.Tests/**, and public/**)
 npm test            # Compile tests with Fable, run with mocha
 fantomas <file>     # Format F# code (dotnet tool, installed via dotnet tool restore)
-make infra          # pulumi up --cwd infra (preview/deploy infrastructure)
+make infra          # sst deploy --stage production (from infra/)
 ```
 
 ## Build pipeline
@@ -59,7 +59,7 @@ To check: `dotnet fable src/App` then read `src/App/**/*.fs.js`, or `npm run tai
 - Add new pages as a new `.fs` file under `src/App/pages/`, then wire routing in `App.fs` and `Navigable.fs`.
 - Format all F# files with `fantomas` before committing.
 - Prefer functional, immutable F# idioms; avoid mutable state except where Sutil/browser APIs require it.
-- Infrastructure changes go in `infra/` (TypeScript); follow the existing Pulumi resource patterns there.
+- Infrastructure changes go in `infra/` (TypeScript); follow the existing SST and raw `cloudflare.*` resource patterns in `sst.config.ts`.
 
 ## Testing
 
@@ -76,7 +76,7 @@ To check: `dotnet fable src/App` then read `src/App/**/*.fs.js`, or `npm run tai
 ## CI
 
 1. **build** job: `npm ci` → `npm run build` → `npm run lint` → uploads `public/` artifact.
-2. **infra** job: downloads artifact, runs `pulumi preview` on PRs or `pulumi up` on `main`.
+2. **infra** job: downloads artifact, runs `sst diff` on PRs or `sst deploy` on `main`.
 3. **nix** job: `nix flake check`.
 
 Always ensure `npm run build` and `npm run lint` pass before marking a PR ready for review.
