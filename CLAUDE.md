@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Personal website (unstoppablemango.io). F# compiled to JS via Fable, styled with Tailwind, deployed as a Cloudflare Worker. Infrastructure managed with Pulumi.
+Personal website (unstoppablemango.io). F# compiled to JS via Fable, styled with Tailwind, deployed as a Cloudflare Worker. Infrastructure managed with SST.
 
 ## Commands
 
@@ -31,7 +31,8 @@ npm test
 fantomas <file>
 
 # Infrastructure preview/deploy (from infra/ dir)
-make infra         # pulumi up --cwd infra
+npm run diff       # sst diff --stage production
+make infra         # sst deploy --stage production
 ```
 
 **F# formatting:** use `fantomas` (dotnet tool, installed via `dotnet tool restore`).
@@ -81,19 +82,23 @@ Pulp is the design system behind the v2 site. There is no `tailwind.config.ts`; 
 
 ### Infrastructure (`infra/`)
 
-Pulumi TypeScript stack. Deploys:
-- Cloudflare Worker (`@pulumi/cloudflare`)
-- Worker assets via `wrangler deploy` (triggered by file hash changes)
-- Custom domains + SSL settings per zone
+[SST](https://sst.dev) v4 app in `infra/sst.config.ts`, with its own `package.json`. Deploys:
+- `sst.cloudflare.StaticSiteV2` serving `../public` through SST's router Worker
+- Custom domain `unstoppablemango.io`; `unstoppablemang.io` 301-redirects to it (an AAAA record plus a Cloudflare Page Rule)
+- `ssl: strict` and `automatic_https_rewrites: on` on both zones, as raw `cloudflare.ZoneSetting` resources
 
-Config in `infra/Pulumi.prod.yaml`. Requires `PULUMI_ACCESS_TOKEN` and Cloudflare API token.
+SST runs Pulumi underneath. `home: "cloudflare"` keeps state in an R2 bucket in the account. Requires `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_DEFAULT_ACCOUNT_ID`.
+
+Do not import provider packages in `sst.config.ts`: SST injects `sst`, `cloudflare` and `$`-prefixed globals. Types come from `.sst/platform`, which `sst install` generates. Running `tsc` over it reports errors inside SST's platform source, so there is no typecheck step.
+
+`wrangler.jsonc` remains for `npm run dev` (`wrangler dev`) only; deploys never read it.
 
 ### CI (`.github/workflows/ci.yml`)
 
 1. `build` job: `npm ci` → `npm run build` → `npm run lint` → upload `public/` artifact
-2. `infra` job: downloads artifact, runs `pulumi preview` (PR) or `pulumi up` (main push)
+2. `infra` job: downloads artifact, runs `sst diff` (PR) or `sst deploy` (main push)
 3. `nix` job: `nix flake check`
 
 ### Nix dev environment
 
-`flake.nix` provides `devShells.default` with all tooling (dotnet SDK 10, fable, fantomas, node, pulumi, tailwind, webpack-cli, etc.). Use `nix develop` or direnv (`.envrc` present).
+`flake.nix` provides `devShells.default` with all tooling (dotnet SDK 10, fable, fantomas, node, tailwind, webpack-cli, etc.). Use `nix develop` or direnv (`.envrc` present).
