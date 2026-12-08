@@ -24,7 +24,8 @@ npm run build       # Production build (Fable → JS → webpack + tailwind mini
 npm run lint        # ESLint (ignores webpack.config.js, src/App/**, test/App.Tests/**, and public/**)
 npm test            # Compile tests with Fable, run with mocha
 fantomas <file>     # Format F# code (dotnet tool, installed via dotnet tool restore)
-make infra          # alchemy deploy --stage prod (from infra/)
+npm ci --prefix infra  # Install Alchemy (infra/ is a separate npm package)
+make infra          # alchemy deploy --stage prod
 ```
 
 ## Build pipeline

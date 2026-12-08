@@ -30,9 +30,10 @@ npm test
 # Format F# code
 fantomas <file>
 
-# Infrastructure preview/deploy (from infra/ dir)
-npm run plan       # alchemy plan --stage prod
-make infra         # alchemy deploy --stage prod
+# Infrastructure (infra/ is a separate npm package)
+npm ci --prefix infra        # Install Alchemy
+npm --prefix infra run plan  # alchemy plan --stage prod
+make infra                   # alchemy deploy --stage prod
 ```
 
 **F# formatting:** use `fantomas` (dotnet tool, installed via `dotnet tool restore`).
