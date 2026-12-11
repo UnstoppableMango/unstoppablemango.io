@@ -1,18 +1,13 @@
 {
     "compilerOptions": {
         "strict": true,
-        "outDir": "bin",
-        "target": "es2016",
-        "module": "node16",
-        "moduleResolution": "node16",
-        "sourceMap": true,
-        "experimentalDecorators": true,
-        "pretty": true,
-        "noFallthroughCasesInSwitch": true,
-        "noImplicitReturns": true,
-        "forceConsistentCasingInFileNames": true
+        "noEmit": true,
+        "target": "esnext",
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
+        "allowImportingTsExtensions": true,
+        "skipLibCheck": true,
+        "types": ["node"]
     },
-    "files": [
-        "index.ts"
-    ]
+    "files": ["alchemy.run.ts"]
 }

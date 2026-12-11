@@ -1,9 +1,13 @@
-PULUMI ?= pulumi
+NPM    ?= npm
 NIX    ?= nix
 
 check:
 	$(NIX) flake check
 
+.PHONY: build
+build:
+	$(NPM) run build
+
 .PHONY: infra
-infra:
-	$(PULUMI) up --cwd infra
+infra: build
+	$(NPM) --prefix infra run deploy
