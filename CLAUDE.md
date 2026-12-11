@@ -33,7 +33,7 @@ fantomas <file>
 # Infrastructure (infra/ is a separate npm package)
 npm ci --prefix infra        # Install Alchemy
 npm --prefix infra run plan  # alchemy plan --stage prod
-make infra                   # alchemy deploy --stage prod
+make infra                   # npm run build, then alchemy deploy --stage prod
 ```
 
 **F# formatting:** use `fantomas` (dotnet tool, installed via `dotnet tool restore`).
