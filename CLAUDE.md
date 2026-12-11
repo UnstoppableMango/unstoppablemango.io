@@ -92,7 +92,9 @@ Config in `infra/Pulumi.prod.yaml`. Requires `PULUMI_ACCESS_TOKEN` and Cloudflar
 
 1. `build` job: `npm ci` → `npm run build` → `npm run lint` → upload `public/` artifact
 2. `infra` job: downloads artifact, runs `pulumi preview` (PR) or `pulumi up` (main push)
-3. `nix` job: `nix flake check`
+3. `nix` job: calls unmango/ci's `nix-ci.yml`, which waits for Hercules CI to build the flake's checks and packages
+4. `flake-check` job: `nix flake check`, until the ruleset requires `required`
+5. `required` job: passes once every job but `flake-check` does
 
 ### Nix dev environment
 
